@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from enum import StrEnum
 
-from sqlalchemy import Date, DateTime, Enum, ForeignKey, String, Text, func
+from sqlalchemy import Date, DateTime, Enum, ForeignKey, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -43,15 +43,25 @@ class User(Base):
     applications: Mapped[list["JobApplication"]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
+    companies: Mapped[list["Company"]] = relationship(
+        back_populates="user", cascade="all, delete-orphan"
+    )
 
 
 class Company(Base):
     __tablename__ = "companies"
+    __table_args__ = (
+        UniqueConstraint("user_id", "name", name="uq_companies_user_id_name"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(160), unique=True, index=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    name: Mapped[str] = mapped_column(String(160), index=True)
     website: Mapped[str | None] = mapped_column(String(500), nullable=True)
     industry: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    user: Mapped[User] = relationship(back_populates="companies")
     contacts: Mapped[list["Contact"]] = relationship(
         back_populates="company", cascade="all, delete-orphan"
     )
