@@ -1,4 +1,5 @@
-from datetime import date, datetime
+from datetime import UTC, date, datetime
+from typing import Annotated
 
 from pydantic import (
     AnyHttpUrl,
@@ -12,10 +13,15 @@ from pydantic import (
 
 from .models import ApplicationStatus, InterviewStatus, InterviewType
 
+# Largest value a PostgreSQL INTEGER column can hold.
+MAX_INTEGER = 2**31 - 1
+
+RecordId = Annotated[int, Field(ge=1, le=MAX_INTEGER)]
+
 
 class ApplicationBase(BaseModel):
     company: str = Field(min_length=1, max_length=120)
-    company_id: int | None = Field(default=None, ge=1)
+    company_id: RecordId | None = None
     role: str = Field(min_length=1, max_length=160)
     location: str | None = Field(default=None, max_length=160)
     job_url: AnyHttpUrl | None = None
@@ -28,7 +34,7 @@ class ApplicationBase(BaseModel):
     @classmethod
     def strip_required_text(cls, value: str) -> str:
         if not isinstance(value, str):
-            raise TypeError("must be a string")
+            raise ValueError("must be a string")
         value = value.strip()
         if not value:
             raise ValueError("must not be blank")
@@ -45,7 +51,7 @@ class ApplicationCreate(ApplicationBase):
 
 class ApplicationUpdate(BaseModel):
     company: str | None = Field(default=None, min_length=1, max_length=120)
-    company_id: int | None = Field(default=None, ge=1)
+    company_id: RecordId | None = None
     role: str | None = Field(default=None, min_length=1, max_length=160)
     location: str | None = Field(default=None, max_length=160)
     job_url: AnyHttpUrl | None = None
@@ -67,7 +73,7 @@ class ApplicationUpdate(BaseModel):
         if value is None:
             return None
         if not isinstance(value, str):
-            raise TypeError("must be a string")
+            raise ValueError("must be a string")
         value = value.strip()
         if not value:
             raise ValueError("must not be blank")
@@ -90,7 +96,7 @@ class CompanyCreate(BaseModel):
     @classmethod
     def strip_name(cls, value: str) -> str:
         if not isinstance(value, str):
-            raise TypeError("must be a string")
+            raise ValueError("must be a string")
         value = value.strip()
         if not value:
             raise ValueError("must not be blank")
@@ -114,7 +120,7 @@ class ContactCreate(BaseModel):
         if value is None:
             return None
         if not isinstance(value, str):
-            raise TypeError("must be a string")
+            raise ValueError("must be a string")
         value = value.strip()
         return value or None
 
@@ -126,11 +132,22 @@ class ContactRead(ContactCreate):
 
 
 class InterviewCreate(BaseModel):
-    contact_id: int | None = None
+    contact_id: RecordId | None = None
     interview_type: InterviewType
     status: InterviewStatus = InterviewStatus.SCHEDULED
     scheduled_at: datetime
     notes: str | None = Field(default=None, max_length=5000)
+
+    @field_validator("scheduled_at")
+    @classmethod
+    def convert_to_utc(cls, value: datetime) -> datetime:
+        """Store and return UTC; SQLite drops the offset, so treat naive times as UTC."""
+        if value.tzinfo is None:
+            return value.replace(tzinfo=UTC)
+        try:
+            return value.astimezone(UTC)
+        except OverflowError:
+            raise ValueError("is outside the supported range") from None
 
 
 class InterviewRead(InterviewCreate):
