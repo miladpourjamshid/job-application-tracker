@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Companies and their contacts now belong to a single user. Existing companies
+  are assigned to the users whose applications reference them.
+- Sending `null` for a required field in `PATCH /applications/{id}` returns 422
+  instead of 500.
+- Creating an application no longer fails on databases built with Alembic.
+
 ## 1.0.0 — Final portfolio release
 
 - User accounts with unique email addresses.

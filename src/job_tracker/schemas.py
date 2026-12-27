@@ -54,6 +54,13 @@ class ApplicationUpdate(BaseModel):
     deadline: date | None = None
     notes: str | None = Field(default=None, max_length=5000)
 
+    @field_validator("company", "role", "status", "applied_date", mode="before")
+    @classmethod
+    def reject_null(cls, value: object) -> object:
+        if value is None:
+            raise ValueError("must not be null")
+        return value
+
     @field_validator("company", "role", mode="before")
     @classmethod
     def strip_optional_text(cls, value: str | None) -> str | None:

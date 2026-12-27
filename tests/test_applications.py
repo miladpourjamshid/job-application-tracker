@@ -1,3 +1,6 @@
+import pytest
+
+
 def test_health(client):
     response = client.get("/health")
     assert response.status_code == 200
@@ -67,3 +70,24 @@ def test_reject_invalid_deadline(client):
         json={"company": "Acme", "role": "Developer", "deadline": "2026-01-01"},
     )
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize("field", ["company", "role", "status", "applied_date"])
+def test_update_rejects_null_for_required_fields(client, field):
+    created = client.post(
+        "/applications", json={"company": "Acme", "role": "Developer"}
+    ).json()
+
+    response = client.patch(f"/applications/{created['id']}", json={field: None})
+    assert response.status_code == 422
+
+
+def test_update_can_clear_optional_fields(client):
+    created = client.post(
+        "/applications",
+        json={"company": "Acme", "role": "Developer", "notes": "Call back"},
+    ).json()
+
+    response = client.patch(f"/applications/{created['id']}", json={"notes": None})
+    assert response.status_code == 200
+    assert response.json()["notes"] is None

@@ -199,7 +199,7 @@ def create_company(
     service: ApplicationService = Depends(get_service),
 ) -> CompanyRead:
     try:
-        return service.create_company(payload)
+        return service.create_company(payload, user.id)
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
 
@@ -209,7 +209,7 @@ def list_companies(
     user: User = Depends(get_current_user),
     service: ApplicationService = Depends(get_service),
 ) -> list[CompanyRead]:
-    return service.list_companies()
+    return service.list_companies(user.id)
 
 
 @app.get(
@@ -222,7 +222,7 @@ def get_company(
     user: User = Depends(get_current_user),
     service: ApplicationService = Depends(get_service),
 ) -> CompanyRead:
-    company = service.get_company(company_id)
+    company = service.get_company(company_id, user.id)
     if company is None:
         raise HTTPException(status_code=404, detail="Company not found")
     return company
@@ -241,7 +241,7 @@ def create_contact(
     service: ApplicationService = Depends(get_service),
 ) -> ContactRead:
     try:
-        return service.create_contact(company_id, payload)
+        return service.create_contact(company_id, payload, user.id)
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
@@ -257,7 +257,7 @@ def list_contacts(
     service: ApplicationService = Depends(get_service),
 ) -> list[ContactRead]:
     try:
-        return service.list_contacts(company_id)
+        return service.list_contacts(company_id, user.id)
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 

@@ -120,15 +120,23 @@ class ApplicationRepository:
         self.db.refresh(company)
         return company
 
-    def get_company(self, company_id: int) -> Company | None:
-        return self.db.get(Company, company_id)
-
-    def get_company_by_name(self, name: str) -> Company | None:
-        statement = select(Company).where(Company.name == name.strip())
+    def get_company(self, company_id: int, user_id: int) -> Company | None:
+        statement = select(Company).where(
+            Company.id == company_id, Company.user_id == user_id
+        )
         return self.db.scalar(statement)
 
-    def list_companies(self) -> list[Company]:
-        return list(self.db.scalars(select(Company).order_by(Company.name)).all())
+    def get_company_by_name(self, name: str, user_id: int) -> Company | None:
+        statement = select(Company).where(
+            Company.name == name.strip(), Company.user_id == user_id
+        )
+        return self.db.scalar(statement)
+
+    def list_companies(self, user_id: int) -> list[Company]:
+        statement = (
+            select(Company).where(Company.user_id == user_id).order_by(Company.name)
+        )
+        return list(self.db.scalars(statement).all())
 
     def add_contact(self, contact: Contact) -> Contact:
         self.db.add(contact)
@@ -136,13 +144,19 @@ class ApplicationRepository:
         self.db.refresh(contact)
         return contact
 
-    def get_contact(self, contact_id: int) -> Contact | None:
-        return self.db.get(Contact, contact_id)
-
-    def list_contacts(self, company_id: int) -> list[Contact]:
+    def get_contact(self, contact_id: int, user_id: int) -> Contact | None:
         statement = (
             select(Contact)
-            .where(Contact.company_id == company_id)
+            .join(Company)
+            .where(Contact.id == contact_id, Company.user_id == user_id)
+        )
+        return self.db.scalar(statement)
+
+    def list_contacts(self, company_id: int, user_id: int) -> list[Contact]:
+        statement = (
+            select(Contact)
+            .join(Company)
+            .where(Contact.company_id == company_id, Company.user_id == user_id)
             .order_by(Contact.name)
         )
         return list(self.db.scalars(statement).all())
