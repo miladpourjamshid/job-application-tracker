@@ -21,6 +21,7 @@ from .schemas import (
     HistoryRead,
     InterviewCreate,
     InterviewRead,
+    RecordId,
     TokenResponse,
     UserCreate,
     UserRead,
@@ -139,7 +140,7 @@ def list_applications(
     tags=["applications"],
 )
 def get_application(
-    application_id: int,
+    application_id: RecordId,
     user: User = Depends(get_current_user),
     service: ApplicationService = Depends(get_service),
 ) -> JobApplication:
@@ -155,7 +156,7 @@ def get_application(
     tags=["applications"],
 )
 def update_application(
-    application_id: int,
+    application_id: RecordId,
     payload: ApplicationUpdate,
     user: User = Depends(get_current_user),
     service: ApplicationService = Depends(get_service),
@@ -177,7 +178,7 @@ def update_application(
     tags=["applications"],
 )
 def delete_application(
-    application_id: int,
+    application_id: RecordId,
     user: User = Depends(get_current_user),
     service: ApplicationService = Depends(get_service),
 ) -> None:
@@ -218,7 +219,7 @@ def list_companies(
     tags=["companies"],
 )
 def get_company(
-    company_id: int,
+    company_id: RecordId,
     user: User = Depends(get_current_user),
     service: ApplicationService = Depends(get_service),
 ) -> CompanyRead:
@@ -235,7 +236,7 @@ def get_company(
     tags=["contacts"],
 )
 def create_contact(
-    company_id: int,
+    company_id: RecordId,
     payload: ContactCreate,
     user: User = Depends(get_current_user),
     service: ApplicationService = Depends(get_service),
@@ -252,7 +253,7 @@ def create_contact(
     tags=["contacts"],
 )
 def list_contacts(
-    company_id: int,
+    company_id: RecordId,
     user: User = Depends(get_current_user),
     service: ApplicationService = Depends(get_service),
 ) -> list[ContactRead]:
@@ -269,7 +270,7 @@ def list_contacts(
     tags=["interviews"],
 )
 def create_interview(
-    application_id: int,
+    application_id: RecordId,
     payload: InterviewCreate,
     user: User = Depends(get_current_user),
     service: ApplicationService = Depends(get_service),
@@ -286,7 +287,7 @@ def create_interview(
     tags=["interviews"],
 )
 def list_interviews(
-    application_id: int,
+    application_id: RecordId,
     user: User = Depends(get_current_user),
     service: ApplicationService = Depends(get_service),
 ) -> list[InterviewRead]:
@@ -302,7 +303,7 @@ def list_interviews(
     tags=["history"],
 )
 def list_history(
-    application_id: int,
+    application_id: RecordId,
     user: User = Depends(get_current_user),
     service: ApplicationService = Depends(get_service),
 ) -> list[HistoryRead]:

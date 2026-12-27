@@ -7,6 +7,10 @@
 - Sending `null` for a required field in `PATCH /applications/{id}` returns 422
   instead of 500.
 - Creating an application no longer fails on databases built with Alembic.
+- Interview times are converted to UTC and returned with a `Z` suffix. Times sent
+  without an offset are treated as UTC.
+- Text fields that receive another type, and IDs or page numbers that are out of
+  range, return 422 instead of 500.
 
 ## 1.0.0 — Final portfolio release
 
